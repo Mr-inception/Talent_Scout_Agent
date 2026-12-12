@@ -1,0 +1,17 @@
+{
+  "request": "Engineer, Texas",
+  "clarifications": [
+    {
+      "question": "What specific type of engineer are you looking for, such as Software, Mechanical, or Civil?",
+      "answer": "civil"
+    },
+    {
+      "question": "Could you specify a city or region within Texas?",
+      "answer": "texas"
+    },
+    {
+      "question": "Could you specify a particular city or region within Texas, such as Austin, Houston, or Dallas?",
+      "answer": "dallas"
+    }
+  ]
+}

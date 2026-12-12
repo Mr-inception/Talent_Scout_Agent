@@ -1,0 +1,121 @@
+{
+  "role": "Data Analyst",
+  "location": "Bangalore",
+  "summary": "In Bangalore, there are 98 unique relevant postings from 77 distinct employers in the last 30 days. Pay transparency is low with only 7 of 98 postings disclosing salary.",
+  "insights": [
+    {
+      "text": "There were 98 unique relevant postings in the last 30 days with a median age of 9.0 days, and 31 posted in the last 7 days.",
+      "confidence": "High",
+      "postings_behind": 98,
+      "evidence_posting_ids": []
+    },
+    {
+      "text": "Across 77 distinct employers, the top 3 are Eurofins GSC IT DC, Smiths Detection, and Kroger Capability Center, making up 13% of postings.",
+      "confidence": "High",
+      "postings_behind": 98,
+      "evidence_posting_ids": []
+    },
+    {
+      "text": "Only 7 of 98 postings disclose pay, representing 7% of the total.",
+      "confidence": "High",
+      "postings_behind": 98,
+      "evidence_posting_ids": []
+    },
+    {
+      "text": "The directional median disclosed salary is 1,100,000 INR per year with the middle 50% at 900,000 to 1,525,000 based on only 7 postings.",
+      "confidence": "Low",
+      "postings_behind": 7,
+      "evidence_posting_ids": [
+        "5987233012",
+        "5997996462",
+        "5964494066",
+        "5963084588",
+        "5967974292",
+        "5993596793",
+        "5997996266"
+      ]
+    },
+    {
+      "text": "SQL is requested in 5 of 98 postings.",
+      "confidence": "Medium",
+      "postings_behind": 5,
+      "evidence_posting_ids": [
+        "5983333856",
+        "5983734064",
+        "5993596793",
+        "5996767200",
+        "6000805227"
+      ]
+    },
+    {
+      "text": "Power BI is requested in only 3 of 98 postings directionally.",
+      "confidence": "Low",
+      "postings_behind": 3,
+      "evidence_posting_ids": [
+        "5983734064",
+        "5988869390",
+        "5996767200"
+      ]
+    },
+    {
+      "text": "Python is requested in only 3 of 98 postings directionally.",
+      "confidence": "Low",
+      "postings_behind": 3,
+      "evidence_posting_ids": [
+        "5983333856",
+        "5993596793",
+        "6000805227"
+      ]
+    },
+    {
+      "text": "Salesforce is requested in only 3 of 98 postings directionally.",
+      "confidence": "Low",
+      "postings_behind": 3,
+      "evidence_posting_ids": [
+        "5980304098",
+        "5984617862",
+        "5996255177"
+      ]
+    },
+    {
+      "text": "Power Query is requested in only 2 of 98 postings directionally.",
+      "confidence": "Low",
+      "postings_behind": 2,
+      "evidence_posting_ids": [
+        "5983333856",
+        "5983734064"
+      ]
+    }
+  ],
+  "recommendations": {
+    "job_title": "Data Analyst",
+    "salary_band": {
+      "currency": "INR",
+      "period": "year",
+      "low": 900000,
+      "high": 1525000,
+      "basis": "Middle 50% of 7 disclosed (non-estimated) salaries"
+    },
+    "lead_skills": [
+      "SQL",
+      "Power BI",
+      "Python",
+      "Salesforce",
+      "Power Query"
+    ]
+  },
+  "hiring_outlook": {
+    "label": "Competitive",
+    "reason": "Competitive because 77 distinct employers are posting and 32% of postings are from the last 7 days, serving as a demand-side proxy where talent supply is not measured."
+  },
+  "run_notes": [
+    "Postings analysed: 98",
+    "Search plan: titles=['Data Analyst', 'Business Analyst', 'Data Analytics Specialist'], where='Bangalore', country=in, days=30",
+    "Relevance filter: kept 98, dropped 1 off-topic postings.",
+    "Fetch attempt 1: 3 tool call(s), 107 raw -> 99 new unique -> 98 relevant (total kept 98)",
+    "Skills extracted in 3 parallel batch(es) of up to 40 postings (3 succeeded), then merged.",
+    "Adzuna returns only a description snippet per posting, so skill counts likely undercount.",
+    "Postings are a sample (first page per title variant), not the total market size.",
+    "Outlook rule fired: 77 distinct employers are posting and 32% of postings are from the last 7 days (about 23% would be expected if posting were even)."
+  ]
+}

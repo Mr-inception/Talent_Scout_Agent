@@ -1,0 +1,77 @@
+# Talent Market Scout Agent
+
+A human-in-the-loop AI agent (LangGraph + LangChain) that turns a hiring request such as
+"Data Analyst, Bangalore" into an evidence-backed talent market brief: open jobs, pay,
+in-demand skills and a hiring outlook. Every number is computed in Python from real Adzuna postings.
+
+## How it works
+
+```
+START -> check_clarity --(unclear)--> ask_user [interrupt] --> check_clarity
+              | (clear)
+              v
+         plan_search -> fetch_postings --(too few, max 2 retries)--> broaden_search -> fetch_postings
+                              | (enough, or retries used up)
+                              v
+                        compute_stats -> extract_skills x N (parallel, Send API) -> merge_skills -> write_brief -> END
+```
+
+- **State:** `ScoutState` (typed dict) in `src/state.py`. Structured LLM outputs are Pydantic models.
+- **Routing decision 1** (`route_after_check`): clear request skips the pause; unclear pauses with 1-3 questions (max 2 rounds).
+- **Human-in-the-loop:** `ask_user` calls `interrupt()`; the run is resumed with `Command(resume=answers)` on the same
+  `thread_id`, with `MemorySaver` as the checkpointer.
+- **Tool calling:** `search_jobs` (`@tool`, `src/tools.py`) wraps the Adzuna API. The model decides the title queries;
+  location, country and date range are pinned from the plan to avoid hallucinated arguments. 429/5xx/timeouts are retried with backoff.
+- **Routing decision 2** (`route_after_fetch`): fewer than 30 relevant postings -> broaden (90 days, then 180 days / wider location), at most 2 retries.
+- **Relevance filter:** an LLM pass drops postings that only share a keyword with the role (fail-open if it errors).
+- **Analysis:** demand and salary are pure Python (median, quartiles, disclosure rate; Adzuna-predicted salaries are excluded).
+  Skills are extracted by the LLM in batches of 40, in parallel with the `Send` API, merged with an alias table, counted once per posting.
+- **Brief:** `MarketBrief` Pydantic model, output as JSON and Markdown. Confidence tags and the hiring outlook label come from Python rules;
+  the LLM only writes the wording.
+
+### Confidence thresholds (heuristics, not tuned on data)
+- High: 30+ postings behind the insight. Medium: 10-29. Low: under 10.
+- Skill insights are capped at Medium (Adzuna only gives a description snippet).
+- A salary band is only recommended when 5+ postings disclose pay.
+
+### Hiring outlook rules
+Demand-side proxy only (talent supply is not measured):
+- under 10 relevant postings -> Hard to fill (not a measured shortage)
+- top 3 employers hold 60%+ of postings -> Favourable
+- 20+ distinct employers and a fresh-posting share 1.25x above an even pace -> Competitive
+- otherwise -> Favourable
+
+## Setup
+
+```bash
+python -m venv venv
+venv\Scripts\activate          # macOS/Linux: source venv/bin/activate
+python -m pip install -r requirements.txt
+cp .env.example .env           # then fill in your keys
+```
+
+Keys: Gemini API key (https://aistudio.google.com/apikey) and an Adzuna `app_id` / `app_key` (https://developer.adzuna.com).
+
+## Run
+
+```bash
+python -m src.main "Data Analyst, Bangalore"
+python -m src.main "Engineer, Texas"            # asks clarifying questions in the terminal
+python -m src.main "Engineer, Texas" my-folder  # optional: save to samples/my-folder
+```
+
+Each run saves `brief.json`, `brief.md` and `questions.json` under `samples/`.
+
+## Samples
+- `samples/1-clear-data-analyst-bangalore` - clear request, no pause
+- `samples/2-ambiguous-engineer-texas` - ambiguous request, 3 questions asked, resumed
+- `samples/3-no-results-basket-weaver` - no postings found; shows retries and the empty-result path
+
+## Known limitations
+- Adzuna returns only a short description snippet, so skill counts are undercounted.
+- Only the first page (up to 50) per title variant is fetched, so "postings" is a sample, not the market size.
+- The LLM relevance filter and skill extraction vary from run to run, so skill counts and the number of relevant postings move between runs.
+- Salary comes only from the postings that disclose it (often under 10%), so salary insights are frequently Low.
+- Confidence thresholds and outlook rules are hand-picked heuristics.
+- A transient jobs API error (HTTP 503) can leave a title variant empty; it is noted in the run notes.
+- Terminal only, no web UI, no deployment. Gemini free-tier rate limits can slow parallel batches.

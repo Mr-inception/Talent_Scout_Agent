@@ -1,0 +1,229 @@
+import re
+from langgraph.graph import StateGraph, START, END
+from langgraph.checkpoint.memory import MemorySaver
+from langgraph.types import interrupt, Send, RetryPolicy
+
+from src.llm import get_llm
+from src.state import ScoutState, ClarityCheck, SearchPlan, BatchInput
+from src.tools import search_jobs
+from src.analysis import compute_stats, make_batches, extract_batch, merge_skills
+from src.brief import make_brief
+from src.relevance import filter_relevant
+
+MAX_CLARIFY_ROUNDS = 2
+MAX_FETCH_ATTEMPTS = 3   # 1 pehli fetch + max 2 broaden retries
+MIN_POSTINGS = 30        # isse kam relevant postings = "too few"
+
+
+# ---------- Clarify step ----------
+def check_clarity(state: ScoutState):
+    qa = state.get("clarifications", [])
+    qa_text = "\n".join(f"Q: {x['question']}\nA: {x['answer']}" for x in qa) or "None yet"
+    prompt = f"""You are the intake step of a job-market research agent.
+Decide if the hiring request is specific enough to search a jobs API.
+
+Hiring request: {state['request']}
+
+Clarifying Q&A so far:
+{qa_text}
+
+Rules:
+- Ambiguous role (e.g. just "Engineer") or ambiguous location (e.g. just "Texas") -> is_clear=false.
+- If clear, set is_clear=true and questions=[].
+- If not clear, ask 1-3 short, targeted questions.
+- Always fill role and location with your best understanding."""
+    result = get_llm().with_structured_output(ClarityCheck).invoke(prompt)
+    return {
+        "role": result.role,
+        "location": result.location,
+        "is_clear": result.is_clear,
+        "clarifying_questions": [] if result.is_clear else result.questions[:3],
+    }
+
+
+def ask_user(state: ScoutState):
+    # Yahan graph PAUSE hota hai. Resume pe interrupt() ki return value = user ke answers
+    answers = interrupt({"questions": state["clarifying_questions"]})
+    if isinstance(answers, str):
+        answers = [answers]
+    pairs = [{"question": q, "answer": a} for q, a in zip(state["clarifying_questions"], answers)]
+    return {
+        "clarifications": pairs,
+        "clarify_rounds": state.get("clarify_rounds", 0) + 1,
+    }
+
+
+def route_after_check(state: ScoutState):
+    """Routing decision 1: clarify ya skip."""
+    if state["is_clear"] or state.get("clarify_rounds", 0) >= MAX_CLARIFY_ROUNDS:
+        return "plan_search"
+    return "ask_user"
+
+
+# ---------- Plan + fetch ----------
+def plan_search(state: ScoutState):
+    qa = state.get("clarifications", [])
+    qa_text = "\n".join(f"Q: {x['question']}\nA: {x['answer']}" for x in qa) or "None"
+    prompt = f"""Create a job-postings search plan.
+Original request: {state['request']}
+Understood role: {state['role']}
+Understood location: {state['location']}
+Clarifications: {qa_text}
+
+Give 2-4 title variants (synonyms of the role), the location string for the API,
+the Adzuna country code, max_days_old=30 and target_postings=100."""
+    plan = get_llm().with_structured_output(SearchPlan).invoke(prompt)
+    notes = [f"Search plan: titles={plan.title_variants}, where='{plan.where}', country={plan.country}, days={plan.max_days_old}"]
+    if not state.get("is_clear"):
+        notes.append("Request stayed vague after max clarification rounds; proceeding with assumptions.")
+    return {"plan": plan.model_dump(), "postings": [], "fetch_attempts": 0, "run_notes": notes}
+
+
+def _norm(s):
+    return re.sub(r"\s+", " ", (s or "").strip().lower())
+
+
+def dedupe(postings: list[dict]) -> list[dict]:
+    seen_ids, seen_keys, out = set(), set(), []
+    for p in postings:
+        key = (_norm(p.get("title")), _norm(p.get("company")), _norm(p.get("location")))
+        if p.get("id") in seen_ids or key in seen_keys:
+            continue
+        seen_ids.add(p.get("id"))
+        seen_keys.add(key)
+        out.append(p)
+    return out
+
+
+def fetch_postings(state: ScoutState):
+    plan = state["plan"]
+    attempt = state.get("fetch_attempts", 0) + 1
+    llm = get_llm().bind_tools([search_jobs])   # model tool ko khud call karta hai
+    prompt = f"""You are the data-gathering step of a job-market agent.
+Call the search_jobs tool once for EACH of these title variants: {plan['title_variants']}
+Use where='{plan['where']}', country='{plan['country']}', max_days_old={plan['max_days_old']}.
+Make all the tool calls now."""
+    resp = llm.invoke(prompt)
+
+    calls = list(resp.tool_calls)
+    notes = []
+    if not calls:  # fallback: model ne tool call nahi kiya
+        calls = [{"name": "search_jobs", "args": {"what": plan["title_variants"][0]}}]
+        notes.append("Model made no tool call; used a fallback direct call.")
+
+    existing = list(state.get("postings", []))        # pichle attempts ke relevant postings
+    seen_before = {p["id"] for p in existing}
+    fetched = []
+    for c in calls:
+        # what model ne decide kiya; where/country/days plan se pin karte hain taaki hallucination na ho
+        args = {
+            "what": c["args"].get("what", plan["title_variants"][0]),
+            "where": plan["where"],
+            "country": plan["country"],
+            "max_days_old": plan["max_days_old"],
+        }
+        try:
+            out = search_jobs.invoke(args)
+        except Exception as e:
+            out = {"ok": False, "error": repr(e), "jobs": []}
+        if out.get("ok"):
+            fetched.extend(out["jobs"])
+        else:
+            notes.append(f"Search failed for '{args['what']}': {out.get('error')}")
+
+    # loop ke BAAD: dedupe, sirf naye postings pe relevance filter (ek hi baar)
+    fresh = [p for p in dedupe(existing + fetched) if p["id"] not in seen_before]
+    relevant_new = filter_relevant(fresh, state["role"], plan["title_variants"], notes)
+    postings = existing + relevant_new
+    notes.append(f"Fetch attempt {attempt}: {len(calls)} tool call(s), {len(fetched)} raw -> "
+                 f"{len(fresh)} new unique -> {len(relevant_new)} relevant (total kept {len(postings)})")
+    return {"postings": postings, "fetch_attempts": attempt, "run_notes": notes}
+
+
+def route_after_fetch(state: ScoutState):
+    """Routing decision 2: enough postings ya broaden karke dobara fetch."""
+    if len(state["postings"]) >= MIN_POSTINGS or state["fetch_attempts"] >= MAX_FETCH_ATTEMPTS:
+        return "compute_stats"
+    return "broaden_search"
+
+
+def broaden_search(state: ScoutState):
+    plan = dict(state["plan"])
+    if state["fetch_attempts"] == 1:
+        plan["max_days_old"] = 90
+        note = "Too few postings: broadened date range to 90 days."
+    else:
+        plan["max_days_old"] = 180
+        parts = [p.strip() for p in plan["where"].split(",")]
+        if len(parts) > 1:
+            plan["where"] = parts[-1]
+        note = f"Still too few postings: date range 180 days, location '{plan['where']}'."
+    return {"plan": plan, "run_notes": [note]}
+
+
+# ---------- Analysis (fan-out / fan-in with Send) ----------
+def compute_stats_node(state: ScoutState):
+    postings = state["postings"]
+    notes = []
+    if len(postings) < MIN_POSTINGS:
+        notes.append(f"Only {len(postings)} postings after {state['fetch_attempts']} attempts; findings are low confidence.")
+    stats = compute_stats(postings, state["plan"]["country"])
+    if stats.get("empty"):
+        notes.append("No postings found; analysis skipped.")
+    return {"analysis": stats, "run_notes": notes}
+
+
+def fan_out_batches(state: ScoutState):
+    """Conditional edge: har batch ke liye ek Send => batches parallel chalte hain."""
+    postings = state["postings"]
+    if not postings:
+        return "merge_skills"
+    batches = make_batches(postings)
+    return [Send("extract_skills", {"batch": b, "batch_no": i, "total": len(batches)})
+            for i, b in enumerate(batches, 1)]
+
+
+def extract_skills(inp: BatchInput):
+    # skill_results me reducer (operator.add) parallel outputs ko jod deta hai
+    return {"skill_results": [extract_batch(inp)]}
+
+
+def merge_skills_node(state: ScoutState):
+    analysis = dict(state["analysis"])
+    if analysis.get("empty"):
+        return {"run_notes": []}
+    skills, notes = merge_skills(state.get("skill_results", []), len(state["postings"]))
+    analysis["skills"] = skills
+    return {"analysis": analysis, "run_notes": notes}
+
+
+def write_brief(state: ScoutState):
+    return {"brief": make_brief(state)}
+
+
+def build_graph():
+    retry = RetryPolicy(max_attempts=3, initial_interval=2.0, backoff_factor=2.0, retry_on=Exception)
+
+    g = StateGraph(ScoutState)
+    g.add_node("check_clarity", check_clarity, retry_policy=retry)
+    g.add_node("ask_user", ask_user)   # interrupt() wala node, retry nahi
+    g.add_node("plan_search", plan_search, retry_policy=retry)
+    g.add_node("fetch_postings", fetch_postings, retry_policy=retry)
+    g.add_node("broaden_search", broaden_search)
+    g.add_node("compute_stats", compute_stats_node)
+    g.add_node("extract_skills", extract_skills)
+    g.add_node("merge_skills", merge_skills_node)
+    g.add_node("write_brief", write_brief, retry_policy=retry)
+
+    g.add_edge(START, "check_clarity")
+    g.add_conditional_edges("check_clarity", route_after_check, ["ask_user", "plan_search"])
+    g.add_edge("ask_user", "check_clarity")
+    g.add_edge("plan_search", "fetch_postings")
+    g.add_conditional_edges("fetch_postings", route_after_fetch, ["broaden_search", "compute_stats"])
+    g.add_edge("broaden_search", "fetch_postings")
+    g.add_conditional_edges("compute_stats", fan_out_batches, ["extract_skills", "merge_skills"])
+    g.add_edge("extract_skills", "merge_skills")
+    g.add_edge("merge_skills", "write_brief")
+    g.add_edge("write_brief", END)
+
+    return g.compile(checkpointer=MemorySaver())

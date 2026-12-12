@@ -22,6 +22,18 @@ ALIASES = {
     "amazon web services": "AWS", "aws": "AWS", "gcp": "GCP", "google cloud": "GCP",
     "mysql": "MySQL", "sql": "SQL", "python": "Python", "tableau": "Tableau",
 }
+ALIASES.update({
+    "pe": "Professional Engineer (PE)", "p.e.": "Professional Engineer (PE)",
+    "professional engineer": "Professional Engineer (PE)",
+    "professional engineer (pe)": "Professional Engineer (PE)",
+    "pe license": "Professional Engineer (PE)", "pe licensure": "Professional Engineer (PE)",
+    "eit": "Engineer in Training (EIT)", "e.i.t.": "Engineer in Training (EIT)",
+    "engineer in training": "Engineer in Training (EIT)", "engineer-in-training": "Engineer in Training (EIT)",
+})
+ALIASES.update({
+    "civil 3d": "AutoCAD Civil 3D", "autocad civil 3d": "AutoCAD Civil 3D",
+    "autodesk civil 3d": "AutoCAD Civil 3D", "civil3d": "AutoCAD Civil 3D",
+})
 
 
 # ---------- Structured output schemas ----------

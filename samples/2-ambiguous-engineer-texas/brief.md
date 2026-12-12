@@ -1,36 +1,35 @@
-# Talent Market Brief: Civil Engineer, Dallas, Texas
+# Talent Market Brief: Mechanical Engineer, Dallas, Texas
 
 ## Summary
-In Dallas, Texas, there are 99 unique relevant postings in the last 30 days with a median disclosed salary of 120,000 USD per year. A total of 55 distinct employers are actively hiring, and 36 of 99 postings disclose pay.
+The talent market features 63 unique relevant postings from 40 distinct employers in Dallas, Texas. Pay transparency is present in 14 of 63 postings with a median disclosed salary of 123,750 USD per year.
 
 ## Insights
-- **[High]** There were 99 unique relevant postings in the last 30 days with a median age of 14 days, and 29 posted in the last 7 days. _(postings behind this: 99)_
-- **[High]** A total of 55 distinct employers are hiring, with the top 3 being Gpac with 11, Jobot with 8, and Kimley-Horn with 6, making up 25% of postings. _(postings behind this: 99)_
-- **[High]** Out of 99 postings, 36 disclose pay representing 36%. _(postings behind this: 99)_
-- **[High]** The median disclosed salary is 120,000 USD per year with a middle 50% range of 107,375 to 130,075 based on 36 postings. _(postings behind this: 36)_
-- **[Medium]** PE is requested in 10 of 99 postings or 10%. _(postings behind this: 10)_
-- **[Medium]** Professional Engineer is requested in 6 of 99 postings or 6%. _(postings behind this: 6)_
-- **[Low]** Directional data shows only that EIT is requested in 4 of 99 postings or 4%. _(postings behind this: 4)_
-- **[Low]** Directional data shows only that P.E. is requested in 2 of 99 postings or 2%. _(postings behind this: 2)_
-- **[Low]** Directional data shows only that Engineer in Training is requested in 2 of 99 postings or 2%. _(postings behind this: 2)_
+- **[High]** There were 63 unique relevant postings in the last 30 days with a median age of 11 days and 15 posted in the last 7 days. _(postings behind this: 63)_
+- **[High]** There are 40 distinct employers with the top 3 being CBRE, Lockheed Martin, and Jobot making up 29% of postings. _(postings behind this: 63)_
+- **[High]** Only 14 of 63 postings disclose pay, representing 22% of the sample. _(postings behind this: 63)_
+- **[Medium]** The median disclosed salary is 123,750 USD per year with the middle 50% falling between 101,875 and 147,525 based on 14 postings. _(postings behind this: 14)_
+- **[Medium]** HVAC is requested in 14 of 63 postings which is 22%. _(postings behind this: 14)_
+- **[Low]** Revit is only requested in 1 of 63 postings, providing a directional signal. _(postings behind this: 1)_
+- **[Low]** AutoCAD is only requested in 1 of 63 postings, providing a directional signal. _(postings behind this: 1)_
+- **[Low]** Catia V5 is only requested in 1 of 63 postings, providing a directional signal. _(postings behind this: 1)_
+- **[Low]** 3D CAD is only requested in 1 of 63 postings, providing a directional signal. _(postings behind this: 1)_
 
 ## Recommendations
-- **Job title:** Civil Engineer
-- **Salary band:** 107,375-130,075 USD per year (Middle 50% of 36 disclosed (non-estimated) salaries)
-- **Lead the JD with:** PE, Professional Engineer, EIT, P.E., Engineer in Training
+- **Job title:** Mechanical Engineer
+- **Salary band:** 101,875-147,525 USD per year (Middle 50% of 14 disclosed (non-estimated) salaries)
+- **Lead the JD with:** HVAC, Revit, AutoCAD, Catia V5, 3D CAD
 
 ## Hiring outlook
-**Competitive**: The market is competitive because 55 distinct employers are posting and 29% of postings are from the last 7 days, which serves as a demand-side proxy and does not measure talent supply.
+**Favourable**: The hiring pace is not unusually brisk as 24% of postings are from the last 7 days spread over 40 distinct employers, noting that this is a demand-side proxy and talent supply is not measured.
 
 ## Run notes
-- Postings analysed: 99
-- Asked: What specific type of engineer are you looking for, such as Software, Mechanical, or Civil? -> Answered: civil
-- Asked: Could you specify a city or region within Texas? -> Answered: texas
-- Asked: Could you specify a particular city or region within Texas, such as Austin, Houston, or Dallas? -> Answered: dallas
-- Search plan: titles=['Civil Engineer', 'Structural Engineer', 'Project Engineer'], where='Dallas, Texas', country=us, days=30
-- Relevance filter: kept 99, dropped 20 off-topic postings.
-- Fetch attempt 1: 3 tool call(s), 150 raw -> 119 new unique -> 99 relevant (total kept 99)
-- Skills extracted in 3 parallel batch(es) of up to 40 postings (3 succeeded), then merged.
+- Postings analysed: 63
+- Asked: What specific type of engineer are you looking to hire (e.g., Software, Mechanical, Civil)? -> Answered: mechanical
+- Asked: Which city or region in Texas would you like to target for this position? -> Answered: dallas
+- Search plan: titles=['Mechanical Engineer', 'Mechanical Design Engineer', 'HVAC Engineer'], where='Dallas, Texas', country=us, days=30
+- Relevance filter: kept 63, dropped 48 off-topic postings.
+- Fetch attempt 1: 3 tool call(s), 147 raw -> 111 new unique -> 63 relevant (total kept 63)
+- Skills extracted in 2 parallel batch(es) of up to 40 postings (2 succeeded), then merged.
 - Adzuna returns only a description snippet per posting, so skill counts likely undercount.
 - Postings are a sample (first page per title variant), not the total market size.
-- Outlook rule fired: 55 distinct employers are posting and 29% of postings are from the last 7 days (about 23% would be expected if posting were even).
+- Outlook rule fired: Hiring pace is not unusually brisk: 24% of postings are from the last 7 days (about 23% expected if posting were even), spread over 40 distinct employers.

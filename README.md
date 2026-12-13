@@ -73,6 +73,7 @@ Pass `--review-plan` to pause right after `plan_search` and inspect the planned 
 - `samples/1-clear-data-analyst-bangalore` - clear request, no pause
 - `samples/2-ambiguous-engineer-texas` - ambiguous request, clarifying questions asked (2 in the saved run), then resumed
 - `samples/3-no-results-basket-weaver` - no postings found; shows retries and the empty-result path
+- `samples/4-plan-review-data-analyst` - clear request run with `--review-plan`; the search plan was edited at the second pause (max_days_old 30 -> 60)
 
 ## Known limitations
 - Adzuna returns only a short description snippet, so skill counts are undercounted.

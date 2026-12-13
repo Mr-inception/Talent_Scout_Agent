@@ -1,0 +1,120 @@
+{
+  "role": "Data Analyst",
+  "location": "Bangalore",
+  "summary": "In Bangalore, there are 100 unique relevant postings for Data Analyst in the last 60 days, with 79 distinct employers driving demand. Pay transparency is low, with only 6 of 100 postings disclosing salary.",
+  "insights": [
+    {
+      "text": "There were 100 unique relevant postings in the last 60 days with a median age of 12.0 days and 25 posted in the last 7 days.",
+      "confidence": "High",
+      "postings_behind": 100,
+      "evidence_posting_ids": []
+    },
+    {
+      "text": "There are 79 distinct employers with the top 3 being Eurofins GSC IT DC, Smiths Detection, and India’s first online school together making up 12% of postings.",
+      "confidence": "High",
+      "postings_behind": 100,
+      "evidence_posting_ids": []
+    },
+    {
+      "text": "Only 6 of 100 postings disclose pay.",
+      "confidence": "High",
+      "postings_behind": 100,
+      "evidence_posting_ids": []
+    },
+    {
+      "text": "Directionally, the median disclosed salary is 1,100,000 INR per year with the middle 50% at 950,000-1,362,500 based on only 6 postings.",
+      "confidence": "Low",
+      "postings_behind": 6,
+      "evidence_posting_ids": [
+        "5955041425",
+        "5987233012",
+        "5997996462",
+        "5964494066",
+        "5963084588",
+        "5997996266"
+      ]
+    },
+    {
+      "text": "SQL is requested in 7 of 100 postings.",
+      "confidence": "Medium",
+      "postings_behind": 7,
+      "evidence_posting_ids": [
+        "5931482054",
+        "5955041425",
+        "5957706366",
+        "5983333856",
+        "5983734064",
+        "5996767200",
+        "6000805227"
+      ]
+    },
+    {
+      "text": "Power BI is requested in only 3 of 100 postings directionally.",
+      "confidence": "Low",
+      "postings_behind": 3,
+      "evidence_posting_ids": [
+        "5983734064",
+        "5988869390",
+        "5996767200"
+      ]
+    },
+    {
+      "text": "Salesforce is requested in only 3 of 100 postings directionally.",
+      "confidence": "Low",
+      "postings_behind": 3,
+      "evidence_posting_ids": [
+        "5980304098",
+        "5984617862",
+        "5994949130"
+      ]
+    },
+    {
+      "text": "Power Query is requested in only 2 of 100 postings directionally.",
+      "confidence": "Low",
+      "postings_behind": 2,
+      "evidence_posting_ids": [
+        "5983333856",
+        "5983734064"
+      ]
+    },
+    {
+      "text": "Python is requested in only 2 of 100 postings directionally.",
+      "confidence": "Low",
+      "postings_behind": 2,
+      "evidence_posting_ids": [
+        "5983333856",
+        "6000805227"
+      ]
+    }
+  ],
+  "recommendations": {
+    "job_title": "Data Analyst",
+    "salary_band": {
+      "currency": "INR",
+      "period": "year",
+      "low": 950000,
+      "high": 1362500,
+      "basis": "Middle 50% of 6 disclosed (non-estimated) salaries"
+    },
+    "lead_skills": [
+      "SQL",
+      "Power BI",
+      "Salesforce"
+    ]
+  },
+  "hiring_outlook": {
+    "label": "Competitive",
+    "reason": "The market is competitive because 79 distinct employers are posting and 25% of postings are from the last 7 days, which is a demand-side proxy and talent supply is not measured."
+  },
+  "run_notes": [
+    "Postings analysed: 100",
+    "Search plan: titles=['Data Analyst', 'Business Analyst', 'Data Analytics Specialist'], where='Bangalore', country=in, days=30",
+    "Plan edited by user: max_days_old: 30 -> 60",
+    "Relevance filter: kept 100, dropped 1 off-topic postings.",
+    "Fetch attempt 1: 3 search(es), 110 raw -> 101 new unique -> 100 relevant (total kept 100)",
+    "Skills extracted in 3 parallel batch(es) of up to 40 postings (3 succeeded), then merged.",
+    "Adzuna returns only a description snippet per posting, so skill counts likely undercount.",
+    "Postings are a sample (first page per title variant), not the total market size.",
+    "Outlook rule fired: 79 distinct employers are posting and 25% of postings are from the last 7 days (about 12% would be expected if posting were even)."
+  ]
+}

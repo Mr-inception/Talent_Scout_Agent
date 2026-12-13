@@ -1,4 +1,5 @@
 import re
+from pydantic import ValidationError
 from langgraph.graph import StateGraph, START, END
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.types import interrupt, Send, RetryPolicy
@@ -84,6 +85,75 @@ the Adzuna country code, max_days_old=30 and target_postings=100."""
     if not state.get("is_clear"):
         notes.append("Request stayed vague after max clarification rounds; proceeding with assumptions.")
     return {"plan": plan_dict, "postings": [], "fetch_attempts": 0, "run_notes": notes}
+
+
+EDITABLE_PLAN_KEYS = ("title_variants", "where", "country", "max_days_old")
+
+
+def apply_plan_edits(plan: dict, edits) -> tuple[dict, list[str]]:
+    """Validate and apply user edits to a SearchPlan dict, ignoring invalid fields."""
+    updated = dict(plan)
+    if edits is None or edits == {} or (isinstance(edits, str) and edits.strip().lower() in ("", "yes")):
+        return updated, ["Plan approved by user without changes."]
+    if not isinstance(edits, dict):
+        return updated, [f"Plan edit rejected (expected dict, got {type(edits).__name__}); kept original plan."]
+
+    changed = []
+    notes = []
+    for key, raw_val in edits.items():
+        if key not in EDITABLE_PLAN_KEYS:
+            notes.append(f"Plan edit rejected for '{key}': field cannot be edited.")
+            continue
+
+        val = raw_val
+        if key == "title_variants":
+            if isinstance(val, list) and all(isinstance(x, str) for x in val):
+                val = [x.strip() for x in val if x.strip()]
+            if not isinstance(val, list) or not val:
+                notes.append(f"Plan edit rejected for '{key}': must be a non-empty list of strings (kept {updated.get(key)!r}).")
+                continue
+        elif key == "where":
+            if isinstance(val, str):
+                val = val.strip()
+            if not isinstance(val, str) or not val:
+                notes.append(f"Plan edit rejected for '{key}': must be a non-empty string (kept {updated.get(key)!r}).")
+                continue
+        elif key == "max_days_old":
+            if isinstance(val, int) and not isinstance(val, bool) and val <= 0:
+                notes.append(f"Plan edit rejected for '{key}': must be a positive integer (kept {updated.get(key)!r}).")
+                continue
+
+        candidate = {**updated, key: val}
+        try:
+            validated = SearchPlan.model_validate(candidate, strict=True)
+        except ValidationError:
+            notes.append(f"Plan edit rejected for '{key}': invalid value {raw_val!r} (kept {updated.get(key)!r}).")
+            continue
+
+        new_val = getattr(validated, key)
+        if new_val != updated.get(key):
+            changed.append(f"{key}: {updated.get(key)!r} -> {new_val!r}")
+            updated[key] = new_val
+
+    if changed:
+        notes.insert(0, f"Plan edited by user: {'; '.join(changed)}")
+    elif not notes:
+        notes.append("Plan approved by user without changes.")
+    return updated, notes
+
+
+def approve_plan(state: ScoutState):
+    # Optional doosra HITL pause: resume pe "" / "yes" ya edits dict aata hai
+    resume_val = interrupt({"plan": state["plan"]})
+    new_plan, notes = apply_plan_edits(state["plan"], resume_val)
+    return {"plan": new_plan, "run_notes": notes}
+
+
+def route_after_plan(state: ScoutState):
+    """Optional plan review: sirf review_plan=True ho to approve_plan pe bhejo."""
+    if state.get("review_plan"):
+        return "approve_plan"
+    return "fetch_postings"
 
 
 def _norm(s):
@@ -224,6 +294,7 @@ def build_graph():
     g.add_node("check_clarity", check_clarity, retry_policy=retry)
     g.add_node("ask_user", ask_user)   # interrupt() wala node, retry nahi
     g.add_node("plan_search", plan_search, retry_policy=retry)
+    g.add_node("approve_plan", approve_plan)   # interrupt() wala node, retry nahi
     g.add_node("fetch_postings", fetch_postings, retry_policy=retry)
     g.add_node("broaden_search", broaden_search)
     g.add_node("compute_stats", compute_stats_node)
@@ -234,7 +305,8 @@ def build_graph():
     g.add_edge(START, "check_clarity")
     g.add_conditional_edges("check_clarity", route_after_check, ["ask_user", "plan_search"])
     g.add_edge("ask_user", "check_clarity")
-    g.add_edge("plan_search", "fetch_postings")
+    g.add_conditional_edges("plan_search", route_after_plan, ["approve_plan", "fetch_postings"])
+    g.add_edge("approve_plan", "fetch_postings")
     g.add_conditional_edges("fetch_postings", route_after_fetch, ["broaden_search", "compute_stats"])
     g.add_edge("broaden_search", "fetch_postings")
     g.add_conditional_edges("compute_stats", fan_out_batches, ["extract_skills", "merge_skills"])

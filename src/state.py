@@ -42,6 +42,7 @@ class ScoutState(TypedDict, total=False):
     clarifying_questions: list[str]
     clarifications: Annotated[list[dict], operator.add]   # {question, answer}
     clarify_rounds: int                                   # infinite loop se bachne ke liye
+    review_plan: bool                                     # optional second HITL pause
     plan: dict                                            # SearchPlan as dict
     postings: list[dict]                                  # deduped + relevant postings
     analysis: dict                                        # demand, salary, skills (Python se computed)

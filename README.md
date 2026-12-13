@@ -10,16 +10,19 @@ in-demand skills and a hiring outlook. Counts, medians, confidence tags and the 
 START -> check_clarity --(unclear)--> ask_user [interrupt] --> check_clarity
               | (clear)
               v
-         plan_search -> fetch_postings --(too few, max 2 retries)--> broaden_search -> fetch_postings
-                              | (enough, or retries used up)
-                              v
-                        compute_stats -> extract_skills x N (parallel, Send API) -> merge_skills -> write_brief -> END
+         plan_search --(--review-plan)--> approve_plan [interrupt]
+              |                                 |
+              | (default)                       |
+              +--------------> fetch_postings <-+ --(too few, max 2 retries)--> broaden_search -> fetch_postings
+                                     | (enough, or retries used up)
+                                     v
+                               compute_stats -> extract_skills x N (parallel, Send API) -> merge_skills -> write_brief -> END
 ```
 
 - **State:** `ScoutState` (typed dict) in `src/state.py`. Structured LLM outputs are Pydantic models.
 - **Routing decision 1** (`route_after_check`): clear request skips the pause; unclear pauses with 1-3 questions (max 2 rounds).
 - **Human-in-the-loop:** `ask_user` calls `interrupt()`; the run is resumed with `Command(resume=answers)` on the same
-  `thread_id`, with `MemorySaver` as the checkpointer.
+  `thread_id`, with `MemorySaver` as the checkpointer. With `--review-plan`, `approve_plan` adds an optional second `interrupt()` after `plan_search` so you can approve or edit the search plan before fetching.
 - **Tool calling:** `search_jobs` (`@tool`, `src/tools.py`) wraps the Adzuna API. The model makes the tool calls for the title variants (any title it skips is searched directly by the code);
   location, country and date range are pinned from the plan to avoid hallucinated arguments. 429/5xx/timeouts are retried with backoff.
 - **Routing decision 2** (`route_after_fetch`): fewer than 30 relevant postings -> broaden (90 days, then 180 days; the location is widened only if it contains a comma, e.g. 'Dallas, Texas' -> 'Texas'), at most 2 retries.
@@ -58,9 +61,13 @@ Keys: Gemini API key (https://aistudio.google.com/apikey) and an Adzuna `app_id`
 python -m src.main "Data Analyst, Bangalore"
 python -m src.main "Engineer, Texas"            # asks clarifying questions in the terminal
 python -m src.main "Engineer, Texas" my-folder  # optional: save to samples/my-folder
+python -m src.main "Data Analyst, Bangalore" --review-plan  # pause to review/edit the search plan
 ```
 
 Each run saves `brief.json`, `brief.md` and `questions.json` under `samples/`.
+
+### Reviewing the search plan (`--review-plan`)
+Pass `--review-plan` to pause right after `plan_search` and inspect the planned `title_variants`, `where`, `country`, and `max_days_old` before any jobs are fetched. Press Enter (or type `yes`) to approve as is, or enter a JSON object with any subset of those keys (e.g. `{"where": "Mumbai", "max_days_old": 14}`). Invalid fields are ignored with a note in `run_notes`, and running without `--review-plan` keeps the default one-pause behavior unchanged.
 
 ## Samples
 - `samples/1-clear-data-analyst-bangalore` - clear request, no pause

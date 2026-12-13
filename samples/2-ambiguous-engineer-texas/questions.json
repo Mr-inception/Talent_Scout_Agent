@@ -2,11 +2,11 @@
   "request": "Engineer, Texas",
   "clarifications": [
     {
-      "question": "What specific type of engineer are you looking to hire (e.g., Software, Mechanical, Civil)?",
+      "question": "What specific type of engineering role are you looking for, such as Software, Mechanical, or Civil?",
       "answer": "mechanical"
     },
     {
-      "question": "Which city or region in Texas would you like to target for this position?",
+      "question": "Which city or region in Texas would you prefer?",
       "answer": "dallas"
     }
   ]

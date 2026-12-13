@@ -58,6 +58,6 @@ def search_jobs(what: str, where: str, country: str = "us", max_days_old: int = 
             ]
             return {"ok": True, "total_available": data.get("count", 0), "jobs": jobs}
         except (httpx.TimeoutException, httpx.TransportError, ValueError) as e:
-            last_error = repr(e)
+            last_error = type(e).__name__
             time.sleep(2 ** attempt)
     return {"ok": False, "error": last_error, "jobs": []}

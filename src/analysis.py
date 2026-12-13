@@ -52,8 +52,10 @@ def _age_days(created):
         return None
     try:
         dt = datetime.fromisoformat(created.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
         return max((datetime.now(timezone.utc) - dt).days, 0)
-    except ValueError:
+    except (ValueError, TypeError, AttributeError):
         return None
 
 

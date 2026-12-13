@@ -1,7 +1,7 @@
-# Talent Market Brief: Underwater Basket Weaver, Pune, India
+# Talent Market Brief: Underwater Basket Weaver, Pune
 
 ## Summary
-No relevant postings were found for Underwater Basket Weaver in Pune, India, so no market statistics could be computed.
+No relevant postings were found for Underwater Basket Weaver in Pune, so no market statistics could be computed.
 
 ## Insights
 - **[Low]** No postings found, so demand, pay and skills could not be assessed. _(postings behind this: 0)_
@@ -16,12 +16,12 @@ No relevant postings were found for Underwater Basket Weaver in Pune, India, so 
 
 ## Run notes
 - Postings analysed: 0
-- Search plan: titles=['Underwater Basket Weaver', 'Basket Weaving Specialist', 'Aquatic Craft Artisan'], where='Pune', country=in, days=30
-- Fetch attempt 1: 3 tool call(s), 0 raw -> 0 new unique -> 0 relevant (total kept 0)
+- Search plan: titles=['Underwater Basket Weaver', 'Aquatic Basket Maker', 'Submerged Basket Weaving Specialist'], where='Pune', country=in, days=30
+- Fetch attempt 1: 3 search(es), 0 raw -> 0 new unique -> 0 relevant (total kept 0)
 - Too few postings: broadened date range to 90 days.
-- Fetch attempt 2: 3 tool call(s), 0 raw -> 0 new unique -> 0 relevant (total kept 0)
+- Fetch attempt 2: 3 search(es), 0 raw -> 0 new unique -> 0 relevant (total kept 0)
 - Still too few postings: date range 180 days, location 'Pune'.
-- Fetch attempt 3: 3 tool call(s), 0 raw -> 0 new unique -> 0 relevant (total kept 0)
+- Fetch attempt 3: 3 search(es), 0 raw -> 0 new unique -> 0 relevant (total kept 0)
 - Only 0 postings after 3 attempts; findings are low confidence.
 - No postings found; analysis skipped.
 - Adzuna returns only a description snippet per posting, so skill counts likely undercount.

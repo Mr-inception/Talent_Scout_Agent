@@ -1,30 +1,30 @@
 {
   "role": "Mechanical Engineer",
   "location": "Dallas, Texas",
-  "summary": "The talent market features 63 unique relevant postings from 40 distinct employers in Dallas, Texas. Pay transparency is present in 14 of 63 postings with a median disclosed salary of 123,750 USD per year.",
+  "summary": "In Dallas, Texas, there were 46 unique relevant postings in the last 30 days with a median age of 16.0 days, and 31 distinct employers hiring for the role. The median disclosed salary is 127,500 USD per year, with the middle 50% falling between 117,250 and 153,750 USD based on 11 postings.",
   "insights": [
     {
-      "text": "There were 63 unique relevant postings in the last 30 days with a median age of 11 days and 15 posted in the last 7 days.",
+      "text": "There were 46 unique relevant postings in the last 30 days with a median age of 16.0 days and 7 posted in the last 7 days.",
       "confidence": "High",
-      "postings_behind": 63,
+      "postings_behind": 46,
       "evidence_posting_ids": []
     },
     {
-      "text": "There are 40 distinct employers with the top 3 being CBRE, Lockheed Martin, and Jobot making up 29% of postings.",
+      "text": "There are 31 distinct employers with the top 3 being Lockheed Martin with 6, Jobot with 4, and NorthMark Strategies with 3, together making up 28% of postings.",
       "confidence": "High",
-      "postings_behind": 63,
+      "postings_behind": 46,
       "evidence_posting_ids": []
     },
     {
-      "text": "Only 14 of 63 postings disclose pay, representing 22% of the sample.",
+      "text": "Only 11 of 46 postings disclose pay, representing 24%.",
       "confidence": "High",
-      "postings_behind": 63,
+      "postings_behind": 46,
       "evidence_posting_ids": []
     },
     {
-      "text": "The median disclosed salary is 123,750 USD per year with the middle 50% falling between 101,875 and 147,525 based on 14 postings.",
+      "text": "The median disclosed salary is 127,500 USD per year and the middle 50% is 117,250-153,750 based on 11 postings.",
       "confidence": "Medium",
-      "postings_behind": 14,
+      "postings_behind": 11,
       "evidence_posting_ids": [
         "5999249122",
         "5970055220",
@@ -34,29 +34,12 @@
         "5974974387",
         "5970692635",
         "5974680436",
-        "5980835008",
-        "5984736557"
+        "5984736557",
+        "5965894919"
       ]
     },
     {
-      "text": "HVAC is requested in 14 of 63 postings which is 22%.",
-      "confidence": "Medium",
-      "postings_behind": 14,
-      "evidence_posting_ids": [
-        "5964266567",
-        "5978624619",
-        "5980238845",
-        "5984899136",
-        "5986471778",
-        "5988262602",
-        "5988262606",
-        "5988262618",
-        "5988262649",
-        "5991315686"
-      ]
-    },
-    {
-      "text": "Revit is only requested in 1 of 63 postings, providing a directional signal.",
+      "text": "As a directional note, Revit is only requested in 1 of 46 postings, which is 2%.",
       "confidence": "Low",
       "postings_behind": 1,
       "evidence_posting_ids": [
@@ -64,7 +47,7 @@
       ]
     },
     {
-      "text": "AutoCAD is only requested in 1 of 63 postings, providing a directional signal.",
+      "text": "As a directional note, AutoCAD is only requested in 1 of 46 postings, which is 2%.",
       "confidence": "Low",
       "postings_behind": 1,
       "evidence_posting_ids": [
@@ -72,7 +55,7 @@
       ]
     },
     {
-      "text": "Catia V5 is only requested in 1 of 63 postings, providing a directional signal.",
+      "text": "As a directional note, Catia V5 is only requested in 1 of 46 postings, which is 2%.",
       "confidence": "Low",
       "postings_behind": 1,
       "evidence_posting_ids": [
@@ -80,7 +63,7 @@
       ]
     },
     {
-      "text": "3D CAD is only requested in 1 of 63 postings, providing a directional signal.",
+      "text": "As a directional note, 3D CAD is only requested in 1 of 46 postings, which is 2%.",
       "confidence": "Low",
       "postings_behind": 1,
       "evidence_posting_ids": [
@@ -93,32 +76,27 @@
     "salary_band": {
       "currency": "USD",
       "period": "year",
-      "low": 101875,
-      "high": 147525,
-      "basis": "Middle 50% of 14 disclosed (non-estimated) salaries"
+      "low": 117250,
+      "high": 153750,
+      "basis": "Middle 50% of 11 disclosed (non-estimated) salaries"
     },
-    "lead_skills": [
-      "HVAC",
-      "Revit",
-      "AutoCAD",
-      "Catia V5",
-      "3D CAD"
-    ]
+    "lead_skills": []
   },
   "hiring_outlook": {
     "label": "Favourable",
-    "reason": "The hiring pace is not unusually brisk as 24% of postings are from the last 7 days spread over 40 distinct employers, noting that this is a demand-side proxy and talent supply is not measured."
+    "reason": "Hiring pace is not unusually brisk: 15% of postings are from the last 7 days (about 23% expected if posting were even), spread over 31 distinct employers; note that this is a demand-side proxy and talent supply is not measured."
   },
   "run_notes": [
-    "Postings analysed: 63",
-    "Asked: What specific type of engineer are you looking to hire (e.g., Software, Mechanical, Civil)? -> Answered: mechanical",
-    "Asked: Which city or region in Texas would you like to target for this position? -> Answered: dallas",
-    "Search plan: titles=['Mechanical Engineer', 'Mechanical Design Engineer', 'HVAC Engineer'], where='Dallas, Texas', country=us, days=30",
-    "Relevance filter: kept 63, dropped 48 off-topic postings.",
-    "Fetch attempt 1: 3 tool call(s), 147 raw -> 111 new unique -> 63 relevant (total kept 63)",
+    "Postings analysed: 46",
+    "Asked: What specific type of engineering role are you looking for, such as Software, Mechanical, or Civil? -> Answered: mechanical",
+    "Asked: Which city or region in Texas would you prefer? -> Answered: dallas",
+    "Search plan: titles=['Mechanical Engineer', 'Mechanical Design Engineer', 'Project Mechanical Engineer'], where='Dallas, Texas', country=us, days=30",
+    "Relevance filter: kept 46, dropped 38 off-topic postings.",
+    "Fetch attempt 1: 3 search(es), 115 raw -> 84 new unique -> 46 relevant (total kept 46)",
     "Skills extracted in 2 parallel batch(es) of up to 40 postings (2 succeeded), then merged.",
     "Adzuna returns only a description snippet per posting, so skill counts likely undercount.",
     "Postings are a sample (first page per title variant), not the total market size.",
-    "Outlook rule fired: Hiring pace is not unusually brisk: 24% of postings are from the last 7 days (about 23% expected if posting were even), spread over 40 distinct employers."
+    "Outlook rule fired: Hiring pace is not unusually brisk: 15% of postings are from the last 7 days (about 23% expected if posting were even), spread over 31 distinct employers.",
+    "No skill appears in 3+ postings, so no lead skills are recommended."
   ]
 }

@@ -7,10 +7,11 @@ from src.llm import get_llm
 # ---- Thresholds (heuristics: write-up me justify karna, data se tune nahi hue) ----
 HIGH_N = 30                  # n >= 30 High
 MEDIUM_N = 10                # 10-29 Medium, <10 Low
-SKILL_MIN_MENTIONS = 5       # skill share ke liye kam se kam itne mentions
+SKILL_MIN_MENTIONS = 5       # skill Medium tab, jab sample 30+ ho aur skill 5+ postings me ho
+MIN_LEAD_MENTIONS = 3        # lead skill ke liye kam se kam itni postings
 MIN_SALARIES_FOR_BAND = 5    # isse kam disclosed salaries pe band nahi dete
 MIN_POSTINGS_FOR_OUTLOOK = 10
-BRISK_FACTOR = 1.25          # last-7-day share, uniform expectation (7/days) ka 1.25x+ ho to "brisk"
+BRISK_FACTOR = 1.25          # last-7-day share, even pace (7/days) ka 1.25x+ ho to "brisk"
 MANY_EMPLOYERS = 20          # itne distinct employers = "many"
 CONCENTRATED_TOP3 = 0.60     # top 3 employers >= 60% postings = concentrated
 
@@ -24,7 +25,7 @@ def confidence(n: int) -> str:
 
 
 def skill_confidence(mentions: int, total: int) -> str:
-    """Skill share sample (total) se aata hai, par Adzuna sirf snippet deta hai, isliye kabhi High nahi."""
+    """Adzuna sirf snippet deta hai, isliye skill kabhi High nahi."""
     return "Medium" if (total >= HIGH_N and mentions >= SKILL_MIN_MENTIONS) else "Low"
 
 
@@ -79,6 +80,28 @@ class LLMBrief(BaseModel):
     outlook_reason: str = Field(description="One line explaining the given outlook label using the given signals")
 
 
+# ---------- Number guard: LLM koi naya number nahi la sakta ----------
+_NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def _numbers(text: str) -> set:
+    out = set()
+    for m in _NUM.findall(text or ""):
+        m = m.replace(",", "")
+        if "." in m:
+            m = m.rstrip("0").rstrip(".")
+        out.add(m)
+    return out
+
+
+def _grounded(text: str, *sources: str) -> bool:
+    """True agar text ka har number kisi source (Python fact) me maujood ho."""
+    allowed = set()
+    for s in sources:
+        allowed |= _numbers(s)
+    return bool(text and text.strip()) and _numbers(text) <= allowed
+
+
 # ---------- Employer stats (name variants merge: 'WSP' + 'WSP USA') ----------
 _SUFFIX = {"usa", "us", "india", "inc", "llc", "ltd", "limited", "pvt", "private",
            "corp", "corporation", "hotels", "resorts"}
@@ -90,7 +113,7 @@ def _employer_key(name: str) -> str:
     return " ".join(core) or " ".join(words)
 
 
-def _employer_stats(postings: list[dict]) -> dict:
+def _employer_stats(postings: list) -> dict:
     groups, display = Counter(), {}
     for p in postings:
         c = p.get("company")
@@ -110,7 +133,7 @@ def _employer_stats(postings: list[dict]) -> dict:
 
 
 # ---------- Hiring outlook: Python rules ----------
-def decide_outlook(postings: list[dict], a: dict, plan: dict) -> dict:
+def decide_outlook(postings: list, a: dict, plan: dict) -> dict:
     n = len(postings)
     emp = _employer_stats(postings)
     days = max(plan["max_days_old"], 7)
@@ -140,8 +163,9 @@ def decide_outlook(postings: list[dict], a: dict, plan: dict) -> dict:
                 f"(fewer than {MANY_EMPLOYERS}), so competition for the same talent looks limited.")
     return {"label": label, "rule": rule, "fresh_share": fresh_share, "expected": expected, "emp": emp}
 
+
 # ---------- Facts (Python se, traceable) ----------
-def build_facts(a: dict, plan: dict, postings: list[dict]) -> list[dict]:
+def build_facts(a: dict, plan: dict, postings: list) -> list:
     d, s = a["demand"], a["salary"]
     n = d["relevant_postings"]
     facts = [{
@@ -166,7 +190,7 @@ def build_facts(a: dict, plan: dict, postings: list[dict]) -> list[dict]:
             "id": "salary", "n": k, "evidence": s.get("salary_posting_ids", [])[:10],
             "fact": f"Median disclosed salary is {s['median']:,} {s['currency']} per {s['period']}{band} (based on {k} postings).",
         })
-    for i, sk in enumerate(a["skills"][:5], 1):
+    for i, sk in enumerate(a.get("skills", [])[:5], 1):
         facts.append({
             "id": f"skill_{i}", "n": sk["postings"], "evidence": sk["posting_ids"][:10],
             "confidence": skill_confidence(sk["postings"], n),
@@ -239,22 +263,62 @@ Rules:
 - lead_skills must come only from the skill_* facts.
 - outlook_reason: one line explaining the label from the rule; say it is a demand-side proxy (talent supply is not measured).
 - recommended job_title: the clearest, most common title for this role."""
-    out = get_llm().with_structured_output(LLMBrief).invoke(prompt)
 
-    text_by_id = {x.fact_id: x.text for x in out.insights}
-    insights = [Insight(text=text_by_id.get(f["id"], f["fact"]), confidence=f["confidence"],
-                        postings_behind=f["n"], evidence_posting_ids=f["evidence"]) for f in facts]
+    out, err = None, None
+    for _ in range(2):  # LLM fail ho to ek aur try, phir Python-only fallback
+        try:
+            out = get_llm().with_structured_output(LLMBrief).invoke(prompt)
+            break
+        except Exception as e:
+            err = type(e).__name__
 
-    valid = {sk["skill"].lower(): sk["skill"] for sk in a["skills"]}
-    lead = [valid[x.lower()] for x in out.lead_skills if x.lower() in valid]
+    all_fact_text = [f["fact"] for f in facts]
+    replaced = 0
+    if out is None:
+        notes.append(f"Wording LLM failed ({err}); the text below is generated directly from the computed facts.")
+        summary = " ".join(f["fact"] for f in facts[:2])
+        text_by_id = {}
+        job_title = role
+        lead_raw = []
+        reason = outlook["rule"]
+    else:
+        summary = out.summary
+        if not _grounded(summary, *all_fact_text, outlook["rule"]):
+            summary = " ".join(f["fact"] for f in facts[:2])
+            replaced += 1
+        text_by_id = {x.fact_id: x.text for x in out.insights}
+        job_title = out.job_title.strip() or role
+        lead_raw = out.lead_skills
+        reason = out.outlook_reason
+        if not _grounded(reason, *all_fact_text, outlook["rule"]):
+            reason = outlook["rule"]
+            replaced += 1
+
+    insights = []
+    for f in facts:
+        text = text_by_id.get(f["id"])
+        if not _grounded(text, f["fact"]):
+            if text is not None:
+                replaced += 1
+            text = f["fact"]
+        insights.append(Insight(text=text, confidence=f["confidence"],
+                                postings_behind=f["n"], evidence_posting_ids=f["evidence"]))
+    if replaced:
+        notes.append(f"{replaced} LLM sentence(s) contained a number not in the computed facts and were replaced by the Python fact.")
+
+    eligible = {sk["skill"].lower(): sk["skill"] for sk in a.get("skills", []) if sk["postings"] >= MIN_LEAD_MENTIONS}
+    lead = list(dict.fromkeys(eligible[x.lower()] for x in lead_raw if x.lower() in eligible))[:5]
     if not lead:
-        lead = [sk["skill"] for sk in a["skills"][:3]]
-        notes.append("LLM lead_skills were not in the data; fell back to top 3 counted skills.")
+        lead = [sk["skill"] for sk in a.get("skills", []) if sk["postings"] >= MIN_LEAD_MENTIONS][:3]
+        if lead:
+            notes.append("LLM lead skills were not usable; used the top counted skills.")
+    if not lead:
+        notes.append(f"No skill appears in {MIN_LEAD_MENTIONS}+ postings, so no lead skills are recommended.")
 
     brief = MarketBrief(
-        role=role, location=location, summary=out.summary, insights=insights,
-        recommendations=Recommendations(job_title=out.job_title, salary_band=_salary_band(a), lead_skills=lead),
-        hiring_outlook=Outlook(label=outlook["label"], reason=out.outlook_reason),
+        role=role, location=location, summary=summary, insights=insights,
+        recommendations=Recommendations(job_title=job_title, salary_band=_salary_band(a), lead_skills=lead),
+        hiring_outlook=Outlook(label=outlook["label"], reason=reason),
         run_notes=notes)
     return brief.model_dump()
 

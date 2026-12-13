@@ -1,46 +1,42 @@
 {
   "role": "Data Analyst",
   "location": "Bangalore",
-  "summary": "In Bangalore, there are 98 unique relevant postings from 77 distinct employers in the last 30 days. Pay transparency is low with only 7 of 98 postings disclosing salary.",
+  "summary": "In the last 30 days, there were 54 unique relevant postings for Data Analyst in Bangalore, featuring 47 distinct employers. Pay transparency was observed in only 4 of 54 postings, showing a median disclosed salary of 1,525,000 INR per year.",
   "insights": [
     {
-      "text": "There were 98 unique relevant postings in the last 30 days with a median age of 9.0 days, and 31 posted in the last 7 days.",
+      "text": "There were 54 unique relevant postings in the last 30 days (a sample, not total market size), with a median age of 8.0 days and 20 posted in the last 7 days.",
       "confidence": "High",
-      "postings_behind": 98,
+      "postings_behind": 54,
       "evidence_posting_ids": []
     },
     {
-      "text": "Across 77 distinct employers, the top 3 are Eurofins GSC IT DC, Smiths Detection, and Kroger Capability Center, making up 13% of postings.",
+      "text": "There were 47 distinct employers with name variants merged, where the top 3 are Eurofins GSC IT DC with 5, Smiths Detection with 2, and Euromonitor with 2, making up 17% of postings together.",
       "confidence": "High",
-      "postings_behind": 98,
+      "postings_behind": 54,
       "evidence_posting_ids": []
     },
     {
-      "text": "Only 7 of 98 postings disclose pay, representing 7% of the total.",
+      "text": "Only 4 of 54 postings disclose pay, representing 7% of the total.",
       "confidence": "High",
-      "postings_behind": 98,
+      "postings_behind": 54,
       "evidence_posting_ids": []
     },
     {
-      "text": "The directional median disclosed salary is 1,100,000 INR per year with the middle 50% at 900,000 to 1,525,000 based on only 7 postings.",
+      "text": "Based on only 4 postings, the median directional disclosed salary is 1,525,000 INR per year, with the middle 50% falling between 1,237,500 and 1,687,500.",
       "confidence": "Low",
-      "postings_behind": 7,
+      "postings_behind": 4,
       "evidence_posting_ids": [
         "5987233012",
         "5997996462",
-        "5964494066",
-        "5963084588",
         "5967974292",
-        "5993596793",
-        "5997996266"
+        "5993596793"
       ]
     },
     {
-      "text": "SQL is requested in 5 of 98 postings.",
-      "confidence": "Medium",
-      "postings_behind": 5,
+      "text": "SQL is requested in only 4 of 54 postings, representing a directional 7%.",
+      "confidence": "Low",
+      "postings_behind": 4,
       "evidence_posting_ids": [
-        "5983333856",
         "5983734064",
         "5993596793",
         "5996767200",
@@ -48,7 +44,7 @@
       ]
     },
     {
-      "text": "Power BI is requested in only 3 of 98 postings directionally.",
+      "text": "Power BI is requested in only 3 of 54 postings, representing a directional 6%.",
       "confidence": "Low",
       "postings_behind": 3,
       "evidence_posting_ids": [
@@ -58,31 +54,27 @@
       ]
     },
     {
-      "text": "Python is requested in only 3 of 98 postings directionally.",
+      "text": "Python is requested in only 2 of 54 postings, representing a directional 4%.",
       "confidence": "Low",
-      "postings_behind": 3,
+      "postings_behind": 2,
       "evidence_posting_ids": [
-        "5983333856",
         "5993596793",
         "6000805227"
       ]
     },
     {
-      "text": "Salesforce is requested in only 3 of 98 postings directionally.",
+      "text": "DAX is requested in only 1 of 54 postings, representing a directional 2%.",
       "confidence": "Low",
-      "postings_behind": 3,
+      "postings_behind": 1,
       "evidence_posting_ids": [
-        "5980304098",
-        "5984617862",
-        "5996255177"
+        "5983734064"
       ]
     },
     {
-      "text": "Power Query is requested in only 2 of 98 postings directionally.",
+      "text": "Power Query is requested in only 1 of 54 postings, representing a directional 2%.",
       "confidence": "Low",
-      "postings_behind": 2,
+      "postings_behind": 1,
       "evidence_posting_ids": [
-        "5983333856",
         "5983734064"
       ]
     }
@@ -92,30 +84,27 @@
     "salary_band": {
       "currency": "INR",
       "period": "year",
-      "low": 900000,
-      "high": 1525000,
-      "basis": "Middle 50% of 7 disclosed (non-estimated) salaries"
+      "low": null,
+      "high": null,
+      "basis": "Only 4 posting(s) disclose pay (median 1,525,000 INR); too few to recommend a band"
     },
     "lead_skills": [
       "SQL",
-      "Power BI",
-      "Python",
-      "Salesforce",
-      "Power Query"
+      "Power BI"
     ]
   },
   "hiring_outlook": {
     "label": "Competitive",
-    "reason": "Competitive because 77 distinct employers are posting and 32% of postings are from the last 7 days, serving as a demand-side proxy where talent supply is not measured."
+    "reason": "The market is competitive because 47 distinct employers are posting and 37% of postings are from the last 7 days, keeping in mind this is a demand-side proxy and talent supply is not measured."
   },
   "run_notes": [
-    "Postings analysed: 98",
-    "Search plan: titles=['Data Analyst', 'Business Analyst', 'Data Analytics Specialist'], where='Bangalore', country=in, days=30",
-    "Relevance filter: kept 98, dropped 1 off-topic postings.",
-    "Fetch attempt 1: 3 tool call(s), 107 raw -> 99 new unique -> 98 relevant (total kept 98)",
-    "Skills extracted in 3 parallel batch(es) of up to 40 postings (3 succeeded), then merged.",
+    "Postings analysed: 54",
+    "Search plan: titles=['Data Analyst', 'Business Data Analyst', 'Data Analytics Specialist'], where='Bangalore', country=in, days=30",
+    "Relevance filter: kept 54, dropped 43 off-topic postings.",
+    "Fetch attempt 1: 3 search(es), 107 raw -> 97 new unique -> 54 relevant (total kept 54)",
+    "Skills extracted in 2 parallel batch(es) of up to 40 postings (2 succeeded), then merged.",
     "Adzuna returns only a description snippet per posting, so skill counts likely undercount.",
     "Postings are a sample (first page per title variant), not the total market size.",
-    "Outlook rule fired: 77 distinct employers are posting and 32% of postings are from the last 7 days (about 23% would be expected if posting were even)."
+    "Outlook rule fired: 47 distinct employers are posting and 37% of postings are from the last 7 days (about 23% would be expected if posting were even)."
   ]
 }

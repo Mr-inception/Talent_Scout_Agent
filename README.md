@@ -2,7 +2,7 @@
 
 A human-in-the-loop AI agent (LangGraph + LangChain) that turns a hiring request such as
 "Data Analyst, Bangalore" into an evidence-backed talent market brief: open jobs, pay,
-in-demand skills and a hiring outlook. Every number is computed in Python from real Adzuna postings.
+in-demand skills and a hiring outlook. Counts, medians, confidence tags and the outlook label are computed in Python from real Adzuna postings; the LLM only writes the wording, and any sentence containing a number that is not in the computed facts is replaced by the Python fact.
 
 ## How it works
 
@@ -20,9 +20,9 @@ START -> check_clarity --(unclear)--> ask_user [interrupt] --> check_clarity
 - **Routing decision 1** (`route_after_check`): clear request skips the pause; unclear pauses with 1-3 questions (max 2 rounds).
 - **Human-in-the-loop:** `ask_user` calls `interrupt()`; the run is resumed with `Command(resume=answers)` on the same
   `thread_id`, with `MemorySaver` as the checkpointer.
-- **Tool calling:** `search_jobs` (`@tool`, `src/tools.py`) wraps the Adzuna API. The model decides the title queries;
+- **Tool calling:** `search_jobs` (`@tool`, `src/tools.py`) wraps the Adzuna API. The model makes the tool calls for the title variants (any title it skips is searched directly by the code);
   location, country and date range are pinned from the plan to avoid hallucinated arguments. 429/5xx/timeouts are retried with backoff.
-- **Routing decision 2** (`route_after_fetch`): fewer than 30 relevant postings -> broaden (90 days, then 180 days / wider location), at most 2 retries.
+- **Routing decision 2** (`route_after_fetch`): fewer than 30 relevant postings -> broaden (90 days, then 180 days; the location is widened only if it contains a comma, e.g. 'Dallas, Texas' -> 'Texas'), at most 2 retries.
 - **Relevance filter:** an LLM pass drops postings that only share a keyword with the role (fail-open if it errors).
 - **Analysis:** demand and salary are pure Python (median, quartiles, disclosure rate; Adzuna-predicted salaries are excluded).
   Skills are extracted by the LLM in batches of 40, in parallel with the `Send` API, merged with an alias table, counted once per posting.
@@ -31,7 +31,7 @@ START -> check_clarity --(unclear)--> ask_user [interrupt] --> check_clarity
 
 ### Confidence thresholds (heuristics, not tuned on data)
 - High: 30+ postings behind the insight. Medium: 10-29. Low: under 10.
-- Skill insights are capped at Medium (Adzuna only gives a description snippet).
+- Skill insights are Medium only when the sample has 30+ postings and the skill appears in 5+ of them, otherwise Low; never High (Adzuna only gives a description snippet). A lead skill needs 3+ mentions.
 - A salary band is only recommended when 5+ postings disclose pay.
 
 ### Hiring outlook rules
@@ -64,7 +64,7 @@ Each run saves `brief.json`, `brief.md` and `questions.json` under `samples/`.
 
 ## Samples
 - `samples/1-clear-data-analyst-bangalore` - clear request, no pause
-- `samples/2-ambiguous-engineer-texas` - ambiguous request, 3 questions asked, resumed
+- `samples/2-ambiguous-engineer-texas` - ambiguous request, clarifying questions asked (2 in the saved run), then resumed
 - `samples/3-no-results-basket-weaver` - no postings found; shows retries and the empty-result path
 
 ## Known limitations
@@ -75,3 +75,9 @@ Each run saves `brief.json`, `brief.md` and `questions.json` under `samples/`.
 - Confidence thresholds and outlook rules are hand-picked heuristics.
 - A transient jobs API error (HTTP 503) can leave a title variant empty; it is noted in the run notes.
 - Terminal only, no web UI, no deployment. Gemini free-tier rate limits can slow parallel batches.
+## Tests
+
+```bash
+python -m pip install pytest
+python -m pytest -q
+```

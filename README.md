@@ -6,6 +6,8 @@ in-demand skills and a hiring outlook. Counts, medians, confidence tags and the 
 
 ## How it works
 
+![Talent Market Scout Agent LangGraph flow and architecture](assets/architecture.jpg)
+
 ```
 START -> check_clarity --(unclear)--> ask_user [interrupt] --> check_clarity
               | (clear)
@@ -31,6 +33,8 @@ START -> check_clarity --(unclear)--> ask_user [interrupt] --> check_clarity
   Skills are extracted by the LLM in batches of 40, in parallel with the `Send` API, merged with an alias table, counted once per posting.
 - **Brief:** `MarketBrief` Pydantic model, output as JSON and Markdown. Confidence tags and the hiring outlook label come from Python rules;
   the LLM only writes the wording.
+
+  
 
 ### Confidence thresholds (heuristics, not tuned on data)
 - High: 30+ postings behind the insight. Medium: 10-29. Low: under 10.
